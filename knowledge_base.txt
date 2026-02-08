@@ -1,0 +1,298 @@
+# IT Troubleshooting Knowledge Base
+# Sources: Internal Runbooks (60%), Stack Overflow Patterns (30%), GitHub Issues (10%)
+
+## Error: Database Connection Timeout
+**Error Code:** DB_TIMEOUT_001
+**Symptoms:** Application fails to connect to database after 30 seconds, connection refused error
+**Solution:** 
+1. Check if database service is running: `systemctl status postgresql`
+2. Verify connection string in config file (check host, port, credentials)
+3. Check firewall rules: `sudo ufw status` and allow port 5432
+4. Increase connection timeout in application config: `connection_timeout=60`
+5. Check database max_connections parameter: `SHOW max_connections;`
+6. Review database logs: `/var/log/postgresql/postgresql-*.log`
+**Related Errors:** DB_CONN_REFUSED, DB_MAX_CONN, NET_TIMEOUT_001
+**Source:** Internal Runbook - Database Team
+
+## Error: Out of Memory (Java Application)
+**Error Code:** MEM_OOM_001
+**Symptoms:** java.lang.OutOfMemoryError: Java heap space, application crashes randomly
+**Solution:**
+1. Increase JVM heap size: `-Xmx4g -Xms2g` in startup script
+2. Analyze heap dump: `jmap -dump:live,format=b,file=heap.bin <pid>`
+3. Use VisualVM or MAT to find memory leaks
+4. Check for: unclosed streams, static collections growing unbounded, cache without eviction
+5. Enable GC logging: `-Xlog:gc*:file=gc.log`
+6. Consider switching to G1GC: `-XX:+UseG1GC`
+**Related Errors:** MEM_LEAK_001, GC_OVERHEAD_001
+**Source:** Stack Overflow #62847293, Internal Runbook
+
+## Error: API Request Timeout
+**Error Code:** API_TIMEOUT_001
+**Symptoms:** HTTP requests timing out after 30 seconds, 504 Gateway Timeout
+**Solution:**
+1. Check API endpoint health: `curl -I https://api.example.com/health`
+2. Verify network connectivity: `ping api.example.com`
+3. Increase client timeout: `requests.get(url, timeout=60)`
+4. Check for rate limiting: review response headers for X-RateLimit-*
+5. Implement retry logic with exponential backoff
+6. Monitor API response times in application logs
+7. Check load balancer timeout settings
+**Related Errors:** API_RATE_LIMIT_001, NET_TIMEOUT_001, HTTP_504
+**Source:** GitHub Issue #1234 (api-client repo)
+
+## Error: Disk Space Full
+**Error Code:** DISK_FULL_001
+**Symptoms:** "No space left on device" error, writes failing, slow system performance
+**Solution:**
+1. Check disk usage: `df -h`
+2. Find large files: `du -sh /* | sort -rh | head -10`
+3. Clean apt cache: `sudo apt clean` (Ubuntu/Debian)
+4. Remove old log files: `sudo journalctl --vacuum-time=7d`
+5. Check for zombie Docker containers: `docker system prune -a`
+6. Clear temp files: `sudo rm -rf /tmp/*`
+7. Extend partition or add new disk if persistent
+**Related Errors:** LOG_ROTATION_001, DOCKER_CLEANUP_001
+**Source:** Internal Runbook - Infrastructure Team
+
+## Error: SSH Connection Refused
+**Error Code:** SSH_REFUSED_001
+**Symptoms:** Connection refused on port 22, cannot SSH to server
+**Solution:**
+1. Check if SSH service is running: `systemctl status sshd`
+2. Start SSH service if stopped: `sudo systemctl start sshd`
+3. Verify SSH is listening on port 22: `netstat -tlnp | grep 22`
+4. Check firewall rules: `sudo iptables -L | grep 22`
+5. Review SSH config: `sudo nano /etc/ssh/sshd_config`
+6. Check fail2ban or similar: `sudo fail2ban-client status sshd`
+7. Review auth logs: `/var/log/auth.log`
+**Related Errors:** FIREWALL_BLOCK_001, NET_CONN_REFUSED
+**Source:** Stack Overflow #15480423
+
+## Error: Docker Container Crashing
+**Error Code:** DOCKER_CRASH_001
+**Symptoms:** Container exits immediately after start, status shows "Exited (1)"
+**Solution:**
+1. Check container logs: `docker logs <container_id>`
+2. Inspect container: `docker inspect <container_id>`
+3. Verify image: `docker images | grep <image_name>`
+4. Check entrypoint/cmd: Review Dockerfile or docker-compose.yml
+5. Verify environment variables: `docker exec -it <container> env`
+6. Check resource limits: Memory/CPU constraints in docker-compose.yml
+7. Test with interactive mode: `docker run -it <image> /bin/bash`
+**Related Errors:** DOCKER_OOM_001, DOCKER_NETWORK_001
+**Source:** GitHub Issue #5678 (docker repo)
+
+## Error: Nginx 502 Bad Gateway
+**Error Code:** NGINX_502_001
+**Symptoms:** 502 Bad Gateway error when accessing web application
+**Solution:**
+1. Check upstream service: `curl http://localhost:8080/health`
+2. Verify nginx config: `sudo nginx -t`
+3. Review nginx error logs: `/var/log/nginx/error.log`
+4. Check if backend is running: `systemctl status backend-service`
+5. Increase proxy timeout: `proxy_connect_timeout 60s; proxy_read_timeout 60s;`
+6. Check SELinux permissions (if enabled): `getsebool httpd_can_network_connect`
+7. Restart nginx: `sudo systemctl restart nginx`
+**Related Errors:** NGINX_504_001, BACKEND_DOWN_001
+**Source:** Internal Runbook - DevOps Team
+
+## Error: Redis Connection Failed
+**Error Code:** REDIS_CONN_001
+**Symptoms:** Could not connect to Redis at 127.0.0.1:6379, connection refused
+**Solution:**
+1. Check Redis service: `systemctl status redis`
+2. Start Redis if stopped: `sudo systemctl start redis`
+3. Test connection: `redis-cli ping` (should return PONG)
+4. Verify Redis config: `/etc/redis/redis.conf`
+5. Check bind address: ensure it's not restricted to localhost only
+6. Review Redis logs: `/var/log/redis/redis-server.log`
+7. Check for password requirement: CONFIG GET requirepass
+**Related Errors:** REDIS_AUTH_001, DB_TIMEOUT_001
+**Source:** Stack Overflow #28871091
+
+## Error: SSL Certificate Expired
+**Error Code:** SSL_EXPIRED_001
+**Symptoms:** Browser shows "Your connection is not private", certificate expired error
+**Solution:**
+1. Check certificate expiry: `openssl x509 -in cert.pem -noout -dates`
+2. Renew Let's Encrypt cert: `sudo certbot renew`
+3. Verify renewal: `sudo certbot certificates`
+4. For self-signed: generate new cert with `openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 365`
+5. Reload web server: `sudo systemctl reload nginx` or `apache2`
+6. Set up auto-renewal: `sudo crontab -e` add `0 0 1 * * certbot renew --quiet`
+**Related Errors:** CERT_INVALID_001, HTTPS_ERROR_001
+**Source:** Internal Runbook - Security Team
+
+## Error: Kubernetes Pod CrashLoopBackOff
+**Error Code:** K8S_CRASH_001
+**Symptoms:** Pod status shows CrashLoopBackOff, continuously restarting
+**Solution:**
+1. Check pod logs: `kubectl logs <pod-name> --previous`
+2. Describe pod: `kubectl describe pod <pod-name>`
+3. Check events: Look for ImagePullBackOff, OOMKilled, etc.
+4. Verify image exists: `kubectl get pods -o jsonpath='{.spec.containers[*].image}'`
+5. Check resource limits: CPU/memory in deployment YAML
+6. Review liveness/readiness probes: May be failing too quickly
+7. Test locally: `docker run <image>` to reproduce
+**Related Errors:** K8S_IMAGEPULL_001, K8S_OOM_001
+**Source:** GitHub Issue #9012 (kubernetes repo)
+
+## Error: MySQL Too Many Connections
+**Error Code:** MYSQL_CONN_001
+**Symptoms:** ERROR 1040: Too many connections, application can't connect to database
+**Solution:**
+1. Check current connections: `SHOW PROCESSLIST;`
+2. Kill long-running queries: `KILL <process_id>;`
+3. Increase max_connections: `SET GLOBAL max_connections=500;` (then update my.cnf)
+4. Check for connection leaks in application code
+5. Implement connection pooling: HikariCP (Java), SQLAlchemy pool (Python)
+6. Review slow queries: `SHOW FULL PROCESSLIST;`
+7. Monitor with: `SHOW STATUS LIKE 'Threads_connected';`
+**Related Errors:** DB_TIMEOUT_001, CONN_POOL_001
+**Source:** Stack Overflow #10299148, Internal Runbook
+
+## Error: Elasticsearch Cluster Red Status
+**Error Code:** ES_RED_001
+**Symptoms:** Cluster health is RED, some indices not available, search queries failing
+**Solution:**
+1. Check cluster health: `GET _cluster/health?pretty`
+2. Identify problematic indices: `GET _cat/indices?v&health=red`
+3. Check shard allocation: `GET _cat/shards?v`
+4. Review unassigned shards: `GET _cluster/allocation/explain?pretty`
+5. Increase disk watermark: `PUT _cluster/settings` with flood_stage_watermark
+6. Recover shards: `POST /<index>/_forcemerge?max_num_segments=1`
+7. Check node status: `GET _cat/nodes?v`
+**Related Errors:** ES_YELLOW_001, DISK_FULL_001
+**Source:** GitHub Issue #45678 (elasticsearch repo)
+
+## Error: AWS S3 Access Denied
+**Error Code:** S3_ACCESS_001
+**Symptoms:** AccessDenied error when trying to upload/download from S3 bucket
+**Solution:**
+1. Verify IAM permissions: Check user/role has s3:GetObject, s3:PutObject
+2. Review bucket policy: Ensure it allows the IAM principal
+3. Check bucket ACLs: May be blocking access
+4. Verify region: Bucket region must match client configuration
+5. Test with AWS CLI: `aws s3 ls s3://bucket-name`
+6. Check for encryption requirements: May need SSE-S3 or KMS keys
+7. Review CloudTrail logs for detailed denial reason
+**Related Errors:** AWS_IAM_001, S3_404_001
+**Source:** Internal Runbook - Cloud Team
+
+## Error: Git Push Rejected
+**Error Code:** GIT_PUSH_001
+**Symptoms:** error: failed to push some refs, Updates were rejected because remote contains work
+**Solution:**
+1. Fetch latest changes: `git fetch origin`
+2. Merge or rebase: `git pull --rebase origin main`
+3. Resolve conflicts if any
+4. Push again: `git push origin main`
+5. If branch protection: Check GitHub/GitLab settings
+6. Force push (only if safe): `git push --force-with-lease`
+7. Check for hooks blocking push: Review .git/hooks/
+**Related Errors:** GIT_CONFLICT_001, GIT_AUTH_001
+**Source:** Stack Overflow #28429819
+
+## Error: RabbitMQ Queue Full
+**Error Code:** RABBITMQ_FULL_001
+**Symptoms:** Messages not being published, queue length at max, consumers overwhelmed
+**Solution:**
+1. Check queue status: `rabbitmqctl list_queues name messages`
+2. Increase queue length limit: Set x-max-length in queue declaration
+3. Scale consumers: Add more worker processes
+4. Enable message TTL: Set x-message-ttl to expire old messages
+5. Check consumer acknowledgments: Ensure messages are being acked
+6. Review dead letter queue: Check for rejected/failed messages
+7. Monitor with: `rabbitmq_management` plugin dashboard
+**Related Errors:** CONSUMER_LAG_001, MQ_TIMEOUT_001
+**Source:** Internal Runbook - Messaging Team
+
+## Error: Python ModuleNotFoundError
+**Error Code:** PY_MODULE_001
+**Symptoms:** ModuleNotFoundError: No module named 'package_name'
+**Solution:**
+1. Verify package installation: `pip list | grep package_name`
+2. Install package: `pip install package_name`
+3. Check virtual environment: `which python` and `echo $VIRTUAL_ENV`
+4. Activate venv if needed: `source venv/bin/activate`
+5. Install from requirements.txt: `pip install -r requirements.txt`
+6. Check Python version compatibility: Some packages need 3.8+
+7. Clear pip cache if corrupted: `pip cache purge`
+**Related Errors:** PY_IMPORT_001, VENV_001
+**Source:** Stack Overflow #5844672
+
+## Error: Node.js EADDRINUSE
+**Error Code:** NODE_PORT_001
+**Symptoms:** Error: listen EADDRINUSE: address already in use :::3000
+**Solution:**
+1. Find process using port: `lsof -i :3000` (macOS/Linux) or `netstat -ano | findstr :3000` (Windows)
+2. Kill process: `kill -9 <PID>`
+3. Change port in application: Update PORT environment variable
+4. Check for zombie processes: `ps aux | grep node`
+5. Restart server: `npm start` or `node app.js`
+6. Use different port: `PORT=3001 npm start`
+**Related Errors:** PORT_CONFLICT_001, NET_BIND_001
+**Source:** GitHub Issue #23456 (express repo)
+
+## Error: MongoDB Connection Failed
+**Error Code:** MONGO_CONN_001
+**Symptoms:** MongoNetworkError: failed to connect to server, connection timeout
+**Solution:**
+1. Check MongoDB service: `systemctl status mongod`
+2. Start MongoDB: `sudo systemctl start mongod`
+3. Verify connection string: Check host, port, auth database
+4. Test connection: `mongo --host localhost --port 27017`
+5. Check firewall: `sudo ufw allow 27017`
+6. Review MongoDB logs: `/var/log/mongodb/mongod.log`
+7. Verify authentication: Check username/password if auth enabled
+**Related Errors:** MONGO_AUTH_001, DB_TIMEOUT_001
+**Source:** Stack Overflow #47947438
+
+## Error: Webpack Build Failed
+**Error Code:** WEBPACK_BUILD_001
+**Symptoms:** Module build failed, syntax errors in compilation
+**Solution:**
+1. Clear node_modules and cache: `rm -rf node_modules package-lock.json && npm cache clean --force`
+2. Reinstall dependencies: `npm install`
+3. Check babel/loader versions: Ensure compatibility
+4. Review webpack config: Verify loaders, plugins, rules
+5. Check file paths: Ensure imports use correct relative paths
+6. Update webpack: `npm install webpack@latest webpack-cli@latest`
+7. Review error stack trace for specific file causing issue
+**Related Errors:** BABEL_001, NODE_VERSION_001
+**Source:** GitHub Issue #78901 (webpack repo)
+
+## Error: CORS Policy Blocked
+**Error Code:** CORS_001
+**Symptoms:** Access blocked by CORS policy, No 'Access-Control-Allow-Origin' header
+**Solution:**
+1. Add CORS headers to server response:
+   - Access-Control-Allow-Origin: *
+   - Access-Control-Allow-Methods: GET, POST, PUT, DELETE
+   - Access-Control-Allow-Headers: Content-Type, Authorization
+2. For Express.js: Use `cors` middleware: `app.use(cors())`
+3. For Flask: Use `flask-cors`: `CORS(app)`
+4. For nginx: Add to server block:
+   ```
+   add_header Access-Control-Allow-Origin *;
+   add_header Access-Control-Allow-Methods 'GET, POST, OPTIONS';
+   ```
+5. Handle preflight OPTIONS requests
+6. Check for credentials: If using cookies, set credentials: true
+**Related Errors:** HTTP_403_001, AUTH_001
+**Source:** Stack Overflow #35588699
+
+## Error: Android Build Gradle Failed
+**Error Code:** ANDROID_GRADLE_001
+**Symptoms:** Gradle build failed with AAPT error, dependency resolution failed
+**Solution:**
+1. Clean project: `./gradlew clean`
+2. Sync Gradle: In Android Studio: File > Sync Project with Gradle Files
+3. Invalidate caches: File > Invalidate Caches / Restart
+4. Check dependency versions: Ensure compatibility in build.gradle
+5. Update Gradle wrapper: `./gradlew wrapper --gradle-version 7.5`
+6. Clear Gradle cache: Delete `~/.gradle/caches/`
+7. Check for duplicate resources: Review res/ folder
+**Related Errors:** AAPT_001, GRADLE_DEPENDENCY_001
+**Source:** Stack Overflow #42565564
