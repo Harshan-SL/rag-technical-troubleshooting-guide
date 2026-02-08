@@ -1,12 +1,20 @@
+<<<<<<< HEAD
 """
 Command-line interface for IT Troubleshooting RAG System
 """
 
 import argparse
+=======
+import io
+import sys
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
+
+>>>>>>> a1c9ec703a4fc20888176539c293f7be2117563f
 from rag import ITTroubleshootingRAG
 
 
 def main():
+<<<<<<< HEAD
     parser = argparse.ArgumentParser(
         description="IT Troubleshooting Assistant - RAG System",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -133,6 +141,23 @@ Examples:
         if meta['related_errors']:
             print(f"🔗 Related Errors: {meta['related_errors']}")
             print()
+=======
+    rag = ITTroubleshootingRAG()
+
+    result = rag.troubleshoot(
+        "Application crashes with memory errors",
+        """
+        ERROR java.lang.OutOfMemoryError: Java heap space
+        FATAL Application crashed
+        """
+    )
+
+    for r in result["results"]:
+        print("=" * 80)
+        print(r["metadata"]["title"])
+        print("Score:", round(r["similarity"], 3))
+        print(r["document"])
+>>>>>>> a1c9ec703a4fc20888176539c293f7be2117563f
 
 
 if __name__ == "__main__":

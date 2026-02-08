@@ -1,4 +1,5 @@
 import re
+<<<<<<< HEAD
 import config
 
 
@@ -23,11 +24,30 @@ def compress_error_log(error_log: str, max_lines: int = None) -> str:
     patterns = config.ERROR_KEYWORDS
     
     # Extract important lines
+=======
+
+
+def compress_error_log(error_log: str, max_lines: int = 20) -> str:
+    lines = error_log.split('\n')
+
+    patterns = [
+        r'error',
+        r'exception',
+        r'failed',
+        r'timeout',
+        r'refused',
+        r'denied',
+        r'fatal',
+        r'critical'
+    ]
+
+>>>>>>> a1c9ec703a4fc20888176539c293f7be2117563f
     important = [
         line.strip()
         for line in lines
         if any(re.search(p, line.lower()) for p in patterns)
     ]
+<<<<<<< HEAD
     
     # If we found critical lines, use those
     if important:
@@ -77,3 +97,10 @@ def format_solution_steps(solution_text: str) -> list:
     # Split by numbered lists (1. 2. etc)
     steps = re.split(r'\n\d+\.\s+', solution_text)
     return [step.strip() for step in steps if step.strip()]
+=======
+
+    if important:
+        return '\n'.join(important[-max_lines:])
+
+    return '\n'.join(l.strip() for l in lines[-max_lines:] if l.strip())
+>>>>>>> a1c9ec703a4fc20888176539c293f7be2117563f

@@ -2,8 +2,11 @@ import re
 from typing import List, Dict
 from tfidf import SimpleTFIDF
 from utils import compress_error_log
+<<<<<<< HEAD
 from metrics import MetricsTracker, QueryTimer
 import config
+=======
+>>>>>>> a1c9ec703a4fc20888176539c293f7be2117563f
 
 
 class ITTroubleshootingRAG:
@@ -13,7 +16,10 @@ class ITTroubleshootingRAG:
         self.tfidf = SimpleTFIDF()
         self.documents = []
         self.metadata = []
+<<<<<<< HEAD
         self.metrics = MetricsTracker() if config.ENABLE_METRICS else None
+=======
+>>>>>>> a1c9ec703a4fc20888176539c293f7be2117563f
 
         self.load_knowledge_base()
         print("✅ System ready")
@@ -91,6 +97,7 @@ class ITTroubleshootingRAG:
         ]
 
     def troubleshoot(self, description: str, error_log: str = ""):
+<<<<<<< HEAD
         # Time the query
         with QueryTimer() as timer:
             query = description
@@ -113,10 +120,19 @@ class ITTroubleshootingRAG:
                 response_time=timer.elapsed,
                 compressed_log_size=compressed_size
             )
+=======
+        query = description
+        compressed = None
+
+        if error_log:
+            compressed = compress_error_log(error_log)
+            query += f"\n{compressed}"
+>>>>>>> a1c9ec703a4fc20888176539c293f7be2117563f
 
         return {
             "query": description,
             "compressed_log": compressed,
+<<<<<<< HEAD
             "results": results,
             "response_time_ms": round(timer.elapsed * 1000, 2)
         }
@@ -126,3 +142,7 @@ class ITTroubleshootingRAG:
         if self.metrics:
             return self.metrics.generate_report()
         return "Metrics tracking is disabled."
+=======
+            "results": self.search(query)
+        }
+>>>>>>> a1c9ec703a4fc20888176539c293f7be2117563f

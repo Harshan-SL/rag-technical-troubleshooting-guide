@@ -1,4 +1,5 @@
 # IT Troubleshooting Knowledge Base
+<<<<<<< HEAD
 # Sources: Internal Runbooks (60%), Stack Overflow Patterns (30%), GitHub Issues (10%)
 
 ## Error: Database Connection Timeout
@@ -296,3 +297,149 @@
 7. Check for duplicate resources: Review res/ folder
 **Related Errors:** AAPT_001, GRADLE_DEPENDENCY_001
 **Source:** Stack Overflow #42565564
+=======
+
+## Error: Database Connection Timeout
+**Error Code:** DB_TIMEOUT_001
+**Symptoms:** Application fails to connect to database after 30 seconds
+**Solution:** 
+1. Check if database service is running: `systemctl status postgresql`
+2. Verify connection string in config file
+3. Check firewall rules: `sudo ufw status`
+4. Increase connection timeout in application config
+5. Check database max_connections parameter
+**Related Errors:** DB_CONN_REFUSED, DB_MAX_CONN
+
+## Error: Out of Memory (OOM)
+**Error Code:** MEM_OOM_002
+**Symptoms:** Application crashes with "java.lang.OutOfMemoryError" or similar
+**Solution:**
+1. Check current memory usage: `free -h`
+2. Identify memory-hogging processes: `top` or `htop`
+3. Increase JVM heap size: `-Xmx4g -Xms2g`
+4. Check for memory leaks in application logs
+5. Restart application service
+6. Consider scaling horizontally or vertically
+**Related Errors:** MEM_HEAP_OVERFLOW, JAVA_HEAP_SPACE
+
+## Error: SSL Certificate Expired
+**Error Code:** SSL_CERT_EXP_003
+**Symptoms:** Browser shows "Your connection is not private" or API calls fail with SSL errors
+**Solution:**
+1. Check certificate expiration: `openssl x509 -in cert.pem -noout -dates`
+2. Renew certificate with Let's Encrypt: `certbot renew`
+3. Update certificate in web server config (nginx/apache)
+4. Reload web server: `systemctl reload nginx`
+5. Verify new certificate: `openssl s_client -connect domain.com:443`
+**Related Errors:** SSL_HANDSHAKE_FAIL, CERT_INVALID
+
+## Error: Disk Space Full
+**Error Code:** DISK_FULL_004
+**Symptoms:** "No space left on device" errors, application write failures
+**Solution:**
+1. Check disk usage: `df -h`
+2. Find large files: `du -sh /* | sort -rh | head -10`
+3. Clear log files: `find /var/log -name "*.log" -mtime +30 -delete`
+4. Remove old docker images: `docker system prune -a`
+5. Clean package cache: `apt-get clean` or `yum clean all`
+6. Expand disk volume if needed
+**Related Errors:** DISK_WRITE_FAIL, INODE_EXHAUSTED
+
+## Error: Network Connection Refused
+**Error Code:** NET_REFUSED_005
+**Symptoms:** "Connection refused" when trying to access service
+**Solution:**
+1. Check if service is running: `systemctl status servicename`
+2. Verify port is listening: `netstat -tulpn | grep PORT`
+3. Check firewall rules: `iptables -L` or `firewall-cmd --list-all`
+4. Test connectivity: `telnet hostname PORT`
+5. Review service logs for startup errors
+6. Verify correct port in configuration
+**Related Errors:** NET_TIMEOUT, NET_UNREACHABLE
+
+## Error: DNS Resolution Failed
+**Error Code:** DNS_FAIL_006
+**Symptoms:** "Could not resolve host" or "Name or service not known"
+**Solution:**
+1. Test DNS resolution: `nslookup domain.com`
+2. Check /etc/resolv.conf for correct nameservers
+3. Try alternative DNS: `echo "nameserver 8.8.8.8" >> /etc/resolv.conf`
+4. Flush DNS cache: `systemd-resolve --flush-caches`
+5. Check network connectivity to DNS server
+6. Verify domain exists and is not expired
+**Related Errors:** DNS_TIMEOUT, DNS_NXDOMAIN
+
+## Error: Permission Denied
+**Error Code:** PERM_DENIED_007
+**Symptoms:** "Permission denied" when accessing files or executing commands
+**Solution:**
+1. Check file permissions: `ls -la filename`
+2. Change ownership: `chown user:group filename`
+3. Modify permissions: `chmod 755 filename`
+4. Check SELinux status: `getenforce`
+5. Review sudo privileges: `sudo -l`
+6. Check file system mounted as read-only: `mount | grep ro`
+**Related Errors:** ACCESS_DENIED, FORBIDDEN_403
+
+## Error: High CPU Usage
+**Error Code:** CPU_HIGH_008
+**Symptoms:** System slow, load average above normal, applications sluggish
+**Solution:**
+1. Identify CPU-intensive processes: `top` and press 'P'
+2. Check load average: `uptime`
+3. Kill rogue processes: `kill -9 PID`
+4. Check for infinite loops in application logs
+5. Review cron jobs: `crontab -l`
+6. Restart affected services
+7. Scale resources if needed
+**Related Errors:** LOAD_HIGH, CPU_THROTTLE
+
+## Error: Port Already in Use
+**Error Code:** PORT_INUSE_009
+**Symptoms:** "Address already in use" when starting service
+**Solution:**
+1. Find process using port: `lsof -i :PORT` or `netstat -tulpn | grep PORT`
+2. Kill the process: `kill PID`
+3. Change application port in config
+4. Check for zombie processes: `ps aux | grep defunct`
+5. Restart service with new port
+**Related Errors:** BIND_FAILED, SOCKET_INUSE
+
+## Error: API Rate Limit Exceeded
+**Error Code:** API_RATE_010
+**Symptoms:** "429 Too Many Requests" or "Rate limit exceeded" errors
+**Solution:**
+1. Implement exponential backoff in code
+2. Add request caching to reduce API calls
+3. Check current rate limit: Review API response headers
+4. Upgrade API plan if needed
+5. Implement request queuing
+6. Use bulk endpoints when available
+**Related Errors:** QUOTA_EXCEEDED, THROTTLED
+
+## Error: Container Failed to Start
+**Error Code:** DOCKER_FAIL_011
+**Symptoms:** Docker container exits immediately or fails to start
+**Solution:**
+1. Check container logs: `docker logs CONTAINER_ID`
+2. Inspect container: `docker inspect CONTAINER_ID`
+3. Verify image exists: `docker images`
+4. Check port conflicts: `docker ps -a`
+5. Review Dockerfile for errors
+6. Ensure sufficient resources (CPU/memory)
+7. Check volume mount permissions
+**Related Errors:** CONTAINER_EXIT_1, IMAGE_PULL_FAIL
+
+## Error: Authentication Failed
+**Error Code:** AUTH_FAIL_012
+**Symptoms:** "Invalid credentials" or "401 Unauthorized" errors
+**Solution:**
+1. Verify username and password
+2. Check if account is locked: Review auth logs
+3. Reset password if needed
+4. Verify API keys/tokens are valid
+5. Check token expiration time
+6. Review authentication service logs
+7. Clear browser cookies/cache
+**Related Errors:** INVALID_TOKEN, SESSION_EXPIRED
+>>>>>>> a1c9ec703a4fc20888176539c293f7be2117563f
