@@ -275,6 +275,25 @@ TOP_K_RESULTS = 3
 
 ---
 
+<<<<<<< HEAD
+=======
+## 🤝 Contributing
+
+To add new error patterns:
+1. Edit `knowledge_base.txt`
+2. Follow the standard format:
+```markdown
+## Error: [Title]
+**Error Code:** [UNIQUE_CODE]
+**Symptoms:** [Description]
+**Solution:**
+[Step-by-step instructions]
+**Related Errors:** [Codes]
+```
+
+---
+
+>>>>>>> 6781de7cb25f510064564adfc8716fa5a8abe1fa
 ## 📄 License
 
 MIT License - See LICENSE file for details
@@ -287,3 +306,28 @@ MIT License - See LICENSE file for details
 [GitHub](https://github.com/Harshan-SL) • [Project Repo](https://github.com/Harshan-SL/rag-technical-troubleshooting-guide)
 
 ---
+<<<<<<< HEAD
+=======
+
+## 🙏 Acknowledgments
+
+- TF-IDF algorithm for efficient similarity search
+- Streamlit for rapid UI development
+- Enterprise IT teams for knowledge base contributions
+
+---
+
+## 📸 Screenshots
+
+### Main Interface
+![Troubleshooting Interface](docs/screenshots/main-ui.png)
+*Real-time error analysis with compressed log display*
+
+### Solution Results
+![Solution Display](docs/screenshots/results.png)
+*Step-by-step solutions with confidence scores*
+
+---
+
+**Built for enterprise IT support • Offline-first • Extendable to cloud LLMs**
+>>>>>>> 6781de7cb25f510064564adfc8716fa5a8abe1fa

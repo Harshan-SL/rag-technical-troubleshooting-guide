@@ -1,6 +1,12 @@
 # 🎯 Project Summary: IT Troubleshooting RAG System
 
+<<<<<<< HEAD
 Author : Harshan S L 
+=======
+**Developer:** Harshan SL  
+**Submission Date:** February 8, 2026  
+**Project Type:** Intermediate - 1 Week Sprint  
+>>>>>>> 6781de7cb25f510064564adfc8716fa5a8abe1fa
 
 ---
 
@@ -121,7 +127,11 @@ rag-technical-troubleshooting-guide/
 ├── requirements.txt          # 📦 Dependencies
 ├── README.md                 # 📖 Full documentation
 ├── LICENSE                   # ⚖️ MIT License
+<<<<<<< HEAD
 └── .gitignore                # 🚫 Git exclusions
+=======
+└── .gitignore               # 🚫 Git exclusions
+>>>>>>> 6781de7cb25f510064564adfc8716fa5a8abe1fa
 ```
 
 ---
